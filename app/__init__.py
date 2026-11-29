@@ -12,9 +12,10 @@ def create_app(config=None):
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
         DATABASE_URL=os.environ.get(
             "DATABASE_URL", "sqlite:///" + os.path.join(app.instance_path, "app.db")),
-        STORAGE_BACKEND=os.environ.get("STORAGE_BACKEND", "local"),  # local | s3
+        STORAGE_BACKEND=os.environ.get("STORAGE_BACKEND", "local"),  # local | s3 | gcs
         UPLOAD_DIR=os.environ.get("UPLOAD_DIR", os.path.join(app.instance_path, "uploads")),
         S3_BUCKET=os.environ.get("S3_BUCKET", ""),
+        GCS_BUCKET=os.environ.get("GCS_BUCKET", ""),
         AWS_REGION=os.environ.get("AWS_REGION", "ap-south-1"),
         TEACHER_CODE=os.environ.get("TEACHER_CODE", ""),
         TZ_OFFSET_MINUTES=int(os.environ.get("TZ_OFFSET_MINUTES", "330")),  # IST

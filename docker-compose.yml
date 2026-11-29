@@ -33,6 +33,7 @@ services:
       DATABASE_URL: mysql://portal:${MYSQL_PASSWORD:-portalpass}@db:3306/portal
       STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
       S3_BUCKET: ${S3_BUCKET:-}
+      GCS_BUCKET: ${GCS_BUCKET:-}
       AWS_REGION: ${AWS_REGION:-ap-south-1}
     volumes:
       - uploads:/data/uploads
