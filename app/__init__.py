@@ -19,7 +19,7 @@ def create_app(config=None):
         AWS_REGION=os.environ.get("AWS_REGION", "ap-south-1"),
         TEACHER_CODE=os.environ.get("TEACHER_CODE", ""),
         TZ_OFFSET_MINUTES=int(os.environ.get("TZ_OFFSET_MINUTES", "330")),  # IST
-        APP_VERSION=os.environ.get("APP_VERSION", "dev"),
+        APP_VERSION=(os.environ.get("RENDER_GIT_COMMIT") or os.environ.get("APP_VERSION", "dev"))[:7],
         MAX_CONTENT_LENGTH=10 * 1024 * 1024,
     )
     if config:
