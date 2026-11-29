@@ -1,0 +1,77 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  # 1. CONTINUOUS INTEGRATION - runs on every push and pull request
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt flake8
+      - name: Lint
+        run: flake8 app tests wsgi.py --max-line-length=130
+      - name: Unit tests
+        run: python -m unittest -v
+
+  # 2. BUILD the Docker image, smoke-test it, push it to GitHub Container Registry (main only)
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lower-case image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - name: Build image
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" .
+      - name: Smoke test - start container and call /health
+        run: |
+          docker run -d --name smoke -p 8000:8000 "$IMAGE:latest"
+          for i in $(seq 1 20); do
+            curl -fs http://localhost:8000/health && exit 0
+            sleep 2
+          done
+          docker logs smoke
+          exit 1
+      - name: Log in to GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Push image
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: docker push --all-tags "$IMAGE"
+
+  # 3. CONTINUOUS DEPLOYMENT - SSH into the AWS EC2 server and redeploy (main only)
+  deploy:
+    needs: docker
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_USER: ${{ secrets.EC2_USER }}
+      EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+    steps:
+      - name: Deploy to EC2
+        run: |
+          if [ -z "$EC2_HOST" ]; then
+            echo "EC2_HOST secret not set - skipping deploy (add secrets to enable CD)."
+            exit 0
+          fi
+          echo "$EC2_SSH_KEY" > key.pem && chmod 600 key.pem
+          ssh -i key.pem -o StrictHostKeyChecking=accept-new "$EC2_USER@$EC2_HOST" \
+            "cd ~/assignment-portal && git pull && APP_VERSION=${{ github.sha }} docker compose up -d --build"
+      - name: Post-deploy health check
+        run: |
+          [ -z "$EC2_HOST" ] && exit 0
+          sleep 15
+          curl -fs "http://$EC2_HOST/health"

@@ -1,0 +1,24 @@
+:root{--ink:#1c2433;--mut:#5d6778;--line:#d9dee7;--bg:#f4f6f9;--card:#fff;--acc:#0f766e;--bad:#b42318;--ok:#067647}
+@media(prefers-color-scheme:dark){:root{--ink:#e7ebf2;--mut:#9aa4b5;--line:#2c3547;--bg:#121826;--card:#1a2233;--acc:#2dd4bf;--bad:#f97066;--ok:#47cd89}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+header a{color:var(--ink);text-decoration:none}
+main{max-width:900px;margin:24px auto;padding:0 16px}
+footer{text-align:center;padding:24px;font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+h1,h2,h3{margin:0 0 8px}h1{font-size:18px}h2{font-size:17px}h3{font-size:15px}
+input,textarea,button,.btn{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+input,textarea{width:100%;margin-bottom:8px}
+button,.btn{background:var(--acc);color:#fff;border:0;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{background:none;color:var(--acc);border:1px solid var(--acc)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut);font-size:13px}.late{color:var(--bad)}.ok{color:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row form{margin:0}
+.spread{justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+td input{margin:0;width:90px}td input.wide{width:160px}
+.flash{padding:10px 14px;border-radius:6px;margin-bottom:12px;border:1px solid var(--line);background:var(--card)}
+.flash.error{border-color:var(--bad);color:var(--bad)}.flash.ok{border-color:var(--ok);color:var(--ok)}
+.auth{max-width:380px;margin:50px auto}

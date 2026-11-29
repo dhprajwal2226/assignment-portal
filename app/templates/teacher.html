@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Teacher dashboard{% endblock %}
+{% block content %}
+<form class="card" method="post" action="{{ url_for('main.create_assignment') }}">
+  <h2>New assignment</h2>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input name="title" placeholder="Title" required>
+  <textarea name="description" rows="2" placeholder="Instructions"></textarea>
+  <label class="mut" for="due">Deadline</label>
+  <input id="due" name="due" type="datetime-local" required>
+  <button>Publish assignment</button>
+</form>
+<h2>Assignments</h2>
+{% for a in assignments %}
+<div class="card row spread">
+  <div><h3>{{ a.title }}</h3><span class="mut">Due {{ a.due_at|dt }} &middot; {{ a.n_subs }} submission(s)</span></div>
+  <div class="row">
+    <a class="btn ghost" href="{{ url_for('main.assignment_detail', aid=a.id) }}">View submissions</a>
+    <form method="post" action="{{ url_for('main.delete_assignment', aid=a.id) }}" onsubmit="return confirm('Delete this assignment and all its submissions?')">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">Delete</button></form>
+  </div>
+</div>
+{% else %}<p class="mut">Nothing published yet.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Assignment Portal{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header>
+  <h1><a href="{{ url_for('main.index') }}">Assignment Portal</a></h1>
+  {% if user %}<div class="row"><span class="mut">{{ user.full_name }} ({{ user.role }})</span>
+    <form method="post" action="{{ url_for('main.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="ghost">Sign out</button></form></div>{% endif %}
+</header>
+<main>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}<div class="flash {{ cat }}" role="status">{{ msg }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="mut">Cloud + DevOps mini project &middot; build <code>{{ version }}</code> &middot; <a href="{{ url_for('main.health') }}">/health</a></footer>
+</body></html>

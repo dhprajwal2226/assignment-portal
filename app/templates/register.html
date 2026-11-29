@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Sign up{% endblock %}
+{% block content %}
+<form class="card auth" method="post">
+  <h2>Create account</h2>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input name="full_name" placeholder="Full name" autocomplete="name" required>
+  <input name="email" type="email" placeholder="College email" autocomplete="email" required>
+  <input name="password" type="password" placeholder="Password (min 6 characters)" autocomplete="new-password" required>
+  <input name="teacher_code" placeholder="Teacher code (teachers only, else leave empty)">
+  <div class="row"><button>Create account</button><a class="btn ghost" href="{{ url_for('main.login') }}">I have an account</a></div>
+</form>
+{% endblock %}

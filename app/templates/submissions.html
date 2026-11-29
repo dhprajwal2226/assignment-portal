@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('main.dashboard') }}">&larr; Back</a></p>
+<div class="card">
+  <div class="row spread"><h2>{{ a.title }}</h2>
+    <a class="btn ghost" href="{{ url_for('main.export_csv', aid=a.id) }}">Export grades (CSV)</a></div>
+  <p class="mut">Due {{ a.due_at|dt }}</p>
+  {% if subs %}
+  <table>
+    <tr><th>Student</th><th>Submitted</th><th>File</th><th>Grade</th><th>Feedback</th><th></th></tr>
+    {% for s in subs %}
+    <tr>
+      <td>{{ s.full_name }}<br><span class="mut">{{ s.email }}</span></td>
+      {% set late = s.submitted_at > a.due_at %}
+      <td class="{{ 'late' if late }}">{{ s.submitted_at|dt }}{{ ' (late)' if late }}</td>
+      <td><a href="{{ url_for('main.download', sid=s.id) }}">{{ s.file_name }}</a></td>
+      <td><input form="g{{ s.id }}" name="grade" type="number" min="0" max="100" step="0.5" aria-label="Grade" value="{{ '%g'|format(s.grade) if s.grade is not none else '' }}"></td>
+      <td><input form="g{{ s.id }}" class="wide" name="feedback" aria-label="Feedback" value="{{ s.feedback or '' }}"></td>
+      <td><form id="g{{ s.id }}" method="post" action="{{ url_for('main.grade', sid=s.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><button>Save</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="mut">No submissions yet.</p>{% endif %}
+</div>
+{% if missing %}<div class="card"><h3>Not submitted yet ({{ missing|length }})</h3>
+  <p class="mut">{% for m in missing %}{{ m.full_name }}{{ ', ' if not loop.last }}{% endfor %}</p></div>{% endif %}
+{% endblock %}
